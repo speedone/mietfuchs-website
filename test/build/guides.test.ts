@@ -42,8 +42,11 @@ describe('Ratgeberseiten', () => {
     expect(heating.querySelector('#quellen')?.text).toContain('CO2KostAufG')
   })
 
-  it('beantwortet die Frage nach dem Excel-Import ehrlich', () => {
-    expect(readDist('/nebenkostenabrechnung-excel').querySelector('main')?.text).toContain('Einen Import aus Excel gibt es nicht')
+  it('beantwortet die Frage nach dem Excel-Import ehrlich: Einlesen per CSV, Haus und Kosten von Hand', () => {
+    const text = readDist('/nebenkostenabrechnung-excel').querySelector('main')?.text ?? ''
+    expect(text).toContain('als CSV-Datei und lesen sie in Mietfuchs ein')
+    expect(text).toContain('Haus, Wohnungen und die Kosten des Jahres tragen Sie einmal ein')
+    expect(text).not.toContain('Einen Import aus Excel gibt es nicht')
   })
 
   it('verlinkt jede Ratgeberseite in der Übersicht', () => {
