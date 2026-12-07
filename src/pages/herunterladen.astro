@@ -170,7 +170,8 @@ volumes:
         unter „Einstellungen“, „Mietfuchs im Heimnetz“ Adresse und Code eintragen. Das geht direkt mit Port 3001 oder über einen Proxy wie
         Caddy mit einer Adresse wie <code>https://nas.fritz.box</code>, auch über ein VPN (<a href="https://github.com/speedone/mietfuchs/blob/main/docs/docker.md#programmfenster-koppeln">Anleitung</a>).
         Gekoppelte Fenster stehen auf dem NAS in einer Liste und lassen sich dort wieder entfernen.</p>
-      <p class="muted">Mietfuchs schützt Ihre Daten im Netz mit einem Passwort. Über <code>http://</code> ist die Verbindung im Browser nicht
+      <p class="muted">Mietfuchs schützt Ihre Daten im Netz mit einem Passwort; ohne Passwort abrufbar ist nur die Abo-Adresse für den
+        Kalender, wenn Sie sie einschalten, mit Terminen ohne Namen der Mieter und ohne Beträge. Über <code>http://</code> ist die Verbindung im Browser nicht
         verschlüsselt. Mietfuchs antwortet auf demselben Port auch über <code>https://</code>, mit einem eigenen Zertifikat, vor dem der Browser
         warnt; besser ist ein Proxy mit Zertifikat wie Caddy oder ein VPN. Ein gekoppeltes Programmfenster verbindet sich immer verschlüsselt.
         Machen Sie Mietfuchs nur im eigenen Netz erreichbar, nicht aus dem Internet.</p>

@@ -77,14 +77,19 @@ const SHOTS = {
     await preview(page)
     return { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height }
   },
-  // Station 1: der Belegordner mit einem Register je Kostenart (die ersten drei, jedes mit seinem Beleg)
+  // Station 1: die Unterlagen in der Ansicht „Nach Kostenart“: links die Ordner je Objekt mit der Wahl der Ansicht, rechts
+  // Belegabdeckung, die Mappen (Steuer-ZIP) und das erste Register mit seinem Beleg. Bis 0.21 war das die Ansicht
+  // „Ordner“ der Seite „Belege“. Höher als 16:10, weil der Ordnerbaum daneben steht.
   receipts: async (page) => {
-    await go(page, 'Belege')
-    await page.getByRole('tab', { name: 'Ordner' }).click()
+    await go(page, 'Unterlagen')
+    await page.getByLabel('Ansicht').selectOption({ label: 'Nach Kostenart' })
     await settle(page)
-    // Die Vorschaubilder der Belege entstehen im Browser und brauchen einen Moment
-    await page.waitForFunction(() => [...document.querySelectorAll('.receipt-thumb img')].filter((i) => i.complete && i.naturalWidth > 0).length >= 3, undefined, { timeout: 30000 })
-    return content(page, page.getByText('Beleg vorhanden').first(), 44)
+    // Das Vorschaubild des ersten Belegs entsteht im Browser und braucht einen Moment
+    await page.waitForFunction(() => [...document.querySelectorAll('.receipt-thumb img')].some((i) => i.complete && i.naturalWidth > 0), undefined, { timeout: 30000 })
+    const main = await box(page.locator('main'))
+    const top = (await box(page.getByRole('heading', { name: 'Ordner', exact: true }))).y - 34
+    const first = await box(page.getByText('Beleg vorhanden').first().locator('xpath=ancestor::*[contains(@class,"card")][1]'))
+    return { x: main.x, y: top, width: main.width, height: Math.round(first.y + first.height + 20 - top) }
   },
   // Station 2: die Kostenpositionen mit Umlageschlüssel und Beleg
   costs: async (page) => {
@@ -98,10 +103,17 @@ const SHOTS = {
     await settle(page)
     return content(page, page.locator('.card.statement:not(.statement-hidden)').getByText('Ihre Kosten', { exact: true }), 30)
   },
-  // Station 4: das Mietkonto eines Mietverhältnisses mit einem offenen Monat, darunter die Zahlungseingänge
+  // Station 4: das Mietkonto eines Mietverhältnisses mit einem offenen Monat, darunter Soll, Eingang und Rückstand
   ledger: async (page) => {
     await go(page, 'Mietkonto')
-    return content(page, page.getByText('Familie Yilmaz').first(), 36)
+    // Seit 0.20 stehen die Mietverhältnisse zugeklappt da; der Knopf unter „Im Rückstand“ klappt das offene auf. Die
+    // Hervorhebung des Sprungziels gehört nicht ins Bild.
+    await page.getByRole('button', { name: /^Familie Yilmaz/ }).first().click()
+    await page.evaluate(() => { for (const el of document.querySelectorAll('.focus-target')) el.classList.remove('focus-target') })
+    await settle(page)
+    await page.waitForTimeout(800)
+    // Jede Karte hat eine unsichtbare Fassung für den Druck; gemeint ist die sichtbare
+    return content(page, page.getByText(/^Mietkonto geführt ab/).filter({ visible: true }).first().locator('xpath=ancestor::*[contains(@class,"card")][1]'), 12)
   },
   // Station 5: die Jahresübersicht für die Anlage V
   tax: async (page) => {
