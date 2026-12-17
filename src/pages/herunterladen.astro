@@ -137,7 +137,7 @@ const readme = (anchor: string): string => `${REPO_URL}#${anchor}`
       <h2>Linux</h2>
       <p><strong>Am einfachsten mit dem Installationspaket:</strong> In der <a href={releases}>aktuellen Version auf GitHub</a> die Datei
         für Ihre Distribution laden (<code>.deb</code> für Debian, Ubuntu und Mint, <code>.rpm</code> für Fedora und openSUSE,
-        <code>.pkg.tar.zst</code> für Arch) und mit der Softwareverwaltung öffnen. Mietfuchs steht danach im Startmenü und öffnet sich im Browser. Welcher es ist, wählen Sie unter „Einstellungen, Beim Start“, ohne den Standardbrowser des Systems zu ändern.</p>
+        <code>.pkg.tar.zst</code> für Arch) und mit der Softwareverwaltung öffnen. Mietfuchs steht danach im Startmenü und öffnet sich im Browser. Welcher es ist, wählen Sie unter „Einstellungen“, „Zugang & Geräte“, „Beim Start“, ohne den Standardbrowser des Systems zu ändern.</p>
       <p>Beim ersten Start legen Sie ein Passwort fest, denn Mietfuchs ist dann auch aus dem Heimnetz erreichbar. Der Browser öffnet
         die Einrichtung mit dem Einrichtungscode schon eingetragen; der Code steht auch in der Ausgabe und in <code>einrichtungscode.txt</code>
         im Datenordner. Passwort vergessen: im Datenordner eine leere Datei <code>passwort-zuruecksetzen</code> anlegen und die Seite neu laden,
@@ -166,8 +166,8 @@ volumes:
       <p>Beim ersten Start legen Sie ein Passwort fest. Den Einrichtungscode dafür nennt <code>docker compose logs mietfuchs</code>.
         Ohne Browser eingerichtet, etwa über Portainer, geben Sie es als Docker Secret mit <code>NKA_PASSWORD_FILE</code> vor (<a href="https://github.com/speedone/mietfuchs/blob/main/docs/docker.md#passwort-beim-ersten-start-vorgeben-nka_password_file">Anleitung</a>).</p>
       <p>Am Windows-PC oder Mac arbeiten Sie auf Wunsch im Programmfenster statt im Browser mit dem Mietfuchs auf dem NAS: Auf dem NAS
-        unter „Einstellungen“, „Anmeldung“, „Programmfenster koppeln“ einen Code anzeigen lassen (er gilt 10 Minuten), im Programmfenster
-        unter „Einstellungen“, „Mietfuchs im Heimnetz“ Adresse und Code eintragen. Das geht direkt mit Port 3001 oder über einen Proxy wie
+        unter „Einstellungen“, „Zugang & Geräte“, „Anmeldung“, „Programmfenster koppeln“ einen Code anzeigen lassen (er gilt 10 Minuten), im Programmfenster
+        unter „Einstellungen“, „Zugang & Geräte“, „Mietfuchs im Heimnetz“ Adresse und Code eintragen. Das geht direkt mit Port 3001 oder über einen Proxy wie
         Caddy mit einer Adresse wie <code>https://nas.fritz.box</code>, auch über ein VPN (<a href="https://github.com/speedone/mietfuchs/blob/main/docs/docker.md#programmfenster-koppeln">Anleitung</a>).
         Gekoppelte Fenster stehen auf dem NAS in einer Liste und lassen sich dort wieder entfernen.</p>
       <p class="muted">Mietfuchs schützt Ihre Daten im Netz mit einem Passwort; ohne Passwort abrufbar ist nur die Abo-Adresse für den
@@ -184,7 +184,7 @@ volumes:
       <p>Läuft Mietfuchs auf Ihrem Rechner, können Sie es im Browser von Handy, Tablet oder einem zweiten Rechner im selben WLAN öffnen.
         Das Programm für Windows und macOS ist zunächst nur auf dem eigenen Rechner erreichbar:</p>
       <ol>
-        <li>In Mietfuchs unter „Einstellungen“ das Häkchen „Zugriff aus dem Heimnetz“ setzen und speichern.</li>
+        <li>In Mietfuchs unter „Einstellungen“, „Zugang & Geräte“ das Häkchen „Zugriff aus dem Heimnetz“ setzen und speichern.</li>
         <li>Fragt Windows danach, ob Mietfuchs ins Netz darf, nur „Private Netzwerke“ zulassen.</li>
         <li>Die Karte in den Einstellungen nennt die Adresse fürs Handy, etwa <code>http://192.168.178.23:17517</code>.</li>
       </ol>
@@ -230,8 +230,8 @@ volumes:
         <li>Programmdatei (Linux-Archiv und die bisherigen Dateien für Windows und macOS): Ordner <code>data</code> neben der Programmdatei</li>
         <li>Docker: im Volume <code>mietfuchs-data</code></li>
       </ul>
-      <p>Zum Sichern genügt eine Kopie dieses Ordners. Einfacher geht es in Mietfuchs unter „Einstellungen“ mit „Backup herunterladen (ZIP)“;
-        mit „Backup wiederherstellen“ holen Sie es zurück, auch auf einem anderen Rechner. Die Daten bleiben bei einem Update und beim
+      <p>Zum Sichern genügt eine Kopie dieses Ordners. Einfacher geht es in Mietfuchs unter „Einstellungen“, „Daten & Sicherung“ mit „Backup herunterladen (ZIP)“;
+        mit „Backup einspielen …“ holen Sie es zurück, auch auf einem anderen Rechner. Die Daten bleiben bei einem Update und beim
         Deinstallieren erhalten.</p>
     </section>
 
