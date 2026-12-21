@@ -2,6 +2,7 @@
 // serious/critical, kein seitliches Scrollen, keine Konsolenfehler. Vorher `npm run build`.
 // Mit --shots <ordner> legt es Bildschirmfotos ab (zum Ansehen, nicht fürs Repo).
 import fs from 'node:fs'
+import net from 'node:net'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { chromium } from 'playwright'
@@ -42,16 +43,36 @@ function headersFor(file) {
 const siteHeaders = headersFor(path.resolve('public/_headers'))
 if (!siteHeaders['content-security-policy']) throw new Error('public/_headers: keine CSP für /* gefunden')
 
-const port = 4399
-// Eigene Prozessgruppe, damit beim Ende auch der Kindprozess von astro mitbeendet wird; sonst hält er den
-// CI-Schritt endlos offen.
-const preview = spawn(path.resolve('node_modules/.bin/astro'), ['preview', '--port', String(port)], { stdio: ['ignore', 'pipe', 'inherit'], detached: true })
-const stopPreview = () => { try { process.kill(-preview.pid, 'SIGTERM') } catch { /* schon beendet */ } }
-await new Promise((resolve, reject) => {
-  preview.stdout.on('data', (d) => { if (String(d).includes(String(port))) resolve(undefined) })
-  preview.on('exit', () => reject(new Error('astro preview beendet')))
-  setTimeout(() => reject(new Error('astro preview startet nicht')), 30000)
+// Freier Port vom Betriebssystem und feste Adresse 127.0.0.1: Mit einem festen Port und `localhost` landete
+// die Prüfung bei einem liegengebliebenen fremden astro preview auf demselben Port (astro weicht dann still
+// auf den nächsten Port aus, und `localhost` löst zuerst nach ::1 auf), bekam dort 404 und wartete
+// vergeblich auf den Download-Knopf.
+const host = '127.0.0.1'
+const port = await new Promise((resolve, reject) => {
+  const probe = net.createServer().once('error', reject)
+  probe.listen(0, host, () => { const { port } = /** @type {net.AddressInfo} */ (probe.address()); probe.close(() => resolve(port)) })
 })
+const origin = `http://${host}:${port}`
+// Eigene Prozessgruppe, damit beim Ende auch der Kindprozess von astro mitbeendet wird; sonst hält er den
+// CI-Schritt endlos offen. `--ignore-lock` hält den Server im Vordergrund: Erkennt astro einen KI-Agenten,
+// startet es preview sonst im Hintergrund, der Aufruf endet sofort, und der Server bleibt nach der Prüfung
+// liegen.
+const preview = spawn(path.resolve('node_modules/.bin/astro'), ['preview', '--host', host, '--port', String(port), '--ignore-lock'], { stdio: ['ignore', 'ignore', 'inherit'], detached: true })
+const stopPreview = () => { try { process.kill(-preview.pid, 'SIGTERM') } catch { /* schon beendet */ } }
+// Bereit ist der Server, wenn die Startseite antwortet; die Ausgabe von astro taugt dafür nicht, ihr Format
+// wechselt mit der Agentenerkennung.
+{
+  let exited = false
+  preview.on('exit', () => { exited = true })
+  const deadline = Date.now() + 30000
+  for (;;) {
+    if (exited) throw new Error('astro preview beendet')
+    if (Date.now() > deadline) { stopPreview(); throw new Error(`astro preview antwortet nicht unter ${origin}/`) }
+    const ok = await fetch(`${origin}/`).then((r) => r.ok, () => false)
+    if (ok) break
+    await new Promise((r) => setTimeout(r, 200))
+  }
+}
 
 const problems = []
 const browser = await chromium.launch()
@@ -62,7 +83,7 @@ try {
       for (const scheme of ['light', 'dark']) {
         const label = `${page} ${w}px ${scheme}`
         const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme })
-        await ctx.route(`http://localhost:${port}/**`, async (route) => {
+        await ctx.route(`${origin}/**`, async (route) => {
           const res = await route.fetch()
           await route.fulfill({ response: res, headers: { ...res.headers(), ...siteHeaders } })
         })
@@ -70,7 +91,8 @@ try {
         const errors = []
         tab.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
         tab.on('pageerror', (e) => errors.push(String(e)))
-        await tab.goto(`http://localhost:${port}${page === '/' ? '/' : page}`, { waitUntil: 'networkidle' })
+        const res = await tab.goto(`${origin}${page === '/' ? '/' : page}`, { waitUntil: 'networkidle' })
+        if (!res?.ok()) problems.push(`${label}: Antwort ${res?.status()} statt 200`)
         const overflow = await tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
         if (overflow > 0) problems.push(`${label}: seitliches Scrollen (${overflow} px)`)
         for (const e of errors) problems.push(`${label}: Konsole: ${e}`)
@@ -87,12 +109,12 @@ try {
   await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await checkPage(queue.shift()) }))
   // Funktionsprobe mit CSP: Unter Windows muss der Hauptknopf auf /download/windows zeigen.
   const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Safari/537.36' })
-  await ctx.route(`http://localhost:${port}/**`, async (route) => {
+  await ctx.route(`${origin}/**`, async (route) => {
     const res = await route.fetch()
     await route.fulfill({ response: res, headers: { ...res.headers(), ...siteHeaders } })
   })
   const tab = await ctx.newPage()
-  await tab.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' })
+  await tab.goto(`${origin}/`, { waitUntil: 'networkidle' })
   const href = await tab.locator('[data-section=hero] [data-cta=primary]').getAttribute('href')
   if (href !== '/download/windows') problems.push(`Download-Knopf unter Windows zeigt auf ${href} statt /download/windows (Skript blockiert?)`)
   await ctx.close()
