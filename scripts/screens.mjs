@@ -136,7 +136,7 @@ async function paper() {
   await page.emulateMedia({ media: 'print' })
   await page.waitForTimeout(300)
   const sheet = page.locator('.print-target')
-  const head = await box(sheet.getByText(/^Nebenkostenabrechnung \d{4}$/))
+  const head = await box(sheet.getByText(/^(Neben|Betriebs)kostenabrechnung \d{4}$/))
   const end = await box(sheet.getByText('Nachzahlung zu Ihren Lasten').or(sheet.getByText('Guthaben zu Ihren Gunsten')).locator('xpath=ancestor::tr[1]'))
   const all = await box(sheet)
   await save(page, 'paper', '', { x: all.x, y: head.y, width: all.width, height: end.y + end.height - head.y })
