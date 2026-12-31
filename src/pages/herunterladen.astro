@@ -83,7 +83,7 @@ const readme = (anchor: string): string => `${REPO_URL}#${anchor}`
       <h3 id="installer">Ohne Store: mit dem Installer</h3>
       <p><a class="btn btn-secondary" rel="nofollow" href="/download/windows-exe">Installer laden</a></p>
       <ol>
-        <li>Die Datei <a rel="nofollow" href="/download/windows-exe">{file('windows-exe')}</a> laden (rund&nbsp;230&nbsp;MB, eine Datei für Intel/AMD und ARM).
+        <li>Die Datei <a rel="nofollow" href="/download/windows-exe">{file('windows-exe')}</a> laden (rund&nbsp;250&nbsp;MB, eine Datei für Intel/AMD und ARM).
           Hält Ihr Browser die Datei zurück, weil sie selten geladen wird, wählen Sie in seiner Download-Liste, dass Sie sie behalten möchten.</li>
         <li>Die Datei per Doppelklick starten. Beim ersten Mal meldet Windows „Der Computer wurde durch Windows geschützt“, weil die Datei
           nicht kostenpflichtig signiert ist; der Quellcode ist öffentlich. Klicken Sie auf „Weitere Informationen“ und dann auf
@@ -170,8 +170,9 @@ volumes:
         unter „Einstellungen“, „Zugang & Geräte“, „Mietfuchs im Heimnetz“ Adresse und Code eintragen. Das geht direkt mit Port 3001 oder über einen Proxy wie
         Caddy mit einer Adresse wie <code>https://nas.fritz.box</code>, auch über ein VPN (<a href="https://github.com/speedone/mietfuchs/blob/main/docs/docker.md#programmfenster-koppeln">Anleitung</a>).
         Gekoppelte Fenster stehen auf dem NAS in einer Liste und lassen sich dort wieder entfernen.</p>
-      <p class="muted">Mietfuchs schützt Ihre Daten im Netz mit einem Passwort; ohne Passwort abrufbar ist nur die Abo-Adresse für den
-        Kalender, wenn Sie sie einschalten, mit Terminen ohne Namen der Mieter und ohne Beträge. Über <code>http://</code> ist die Verbindung im Browser nicht
+      <p class="muted">Mietfuchs schützt Ihre Daten im Netz mit einem Passwort; ohne Anmeldung abrufbar ist nur die Abo-Adresse für den
+        Kalender, wenn Sie sie einschalten, mit Terminen ohne Namen der Mieter und ohne Beträge. Andere Programme brauchen den
+        Schlüssel eines Zugangs, den Sie anlegen (<a href="/funktionen#schnittstelle">Vorschau</a>). Über <code>http://</code> ist die Verbindung im Browser nicht
         verschlüsselt. Mietfuchs antwortet auf demselben Port auch über <code>https://</code>, mit einem eigenen Zertifikat, vor dem der Browser
         warnt; besser ist ein Proxy mit Zertifikat wie Caddy oder ein VPN. Ein gekoppeltes Programmfenster verbindet sich immer verschlüsselt.
         Machen Sie Mietfuchs nur im eigenen Netz erreichbar, nicht aus dem Internet.</p>

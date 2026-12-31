@@ -7,7 +7,7 @@ export type LlmsGuide = { slug: string; title: string; description: string }
 
 const PAGES: { path: string; name: string; text: string }[] = [
   { path: '', name: 'Startseite', text: 'Überblick: was Mietfuchs rechnet, für wen es gedacht ist, häufige Fragen' },
-  { path: '/funktionen', name: 'Funktionen', text: 'Verteilung, Heizkosten nach HeizkostenV, mehrere Häuser, WG-Zimmer, Laden oder Praxis mit Umsatzsteuer und Vorwegabzug, Stellplatz auch mit Umsatzsteuer, Belegung der Einheiten, Akten für Mieter, Wohnung und Objekt, Versand je Mieter, Einwendungen, Müllmeldung, Lastschrift, Haupt- und Zwischenzähler mit Zählerliste und Marktlokation, Ausstattung und Wartung mit Prüfpflichten und Kalender, Meldungen der Mieter mit Termin, Dienstleister, freie Briefe an einen oder mehrere Mieter, eigene Texte für Schreiben, Kleinreparaturklausel, Mietkonto mit sonstigen Forderungen, Aufrechnung im Anschreiben, Ratenvereinbarung, Kontoauszug, Kaution, Mieterhöhung auch für mehrere Wohnungen, Anlage V, Eingang und Unterlagen (auch mehrere Belege auf einmal), Einlesen aus Tabelle oder Ableseliste, Hinweise mit Rechtsgrundlage, Berichte über mehrere Objekte, Mietrendite und Geldfluss, Darlehen nach den Jahreswerten der Bank, Merkmale der Wohnung, Tabellen zum Sortieren und Filtern, Suche über alle Objekte' },
+  { path: '/funktionen', name: 'Funktionen', text: 'Verteilung, Heizkosten nach HeizkostenV, mehrere Häuser, WG-Zimmer, Laden oder Praxis mit Umsatzsteuer und Vorwegabzug, Stellplatz auch mit Umsatzsteuer, Belegung der Einheiten, Akten für Mieter, Wohnung und Objekt, Versand je Mieter, Einwendungen, Müllmeldung, Lastschrift, Haupt- und Zwischenzähler mit Zählerliste und Marktlokation, Ausstattung und Wartung mit Prüfpflichten und Kalender, Meldungen der Mieter mit Termin, Dienstleister, freie Briefe an einen oder mehrere Mieter, eigene Texte für Schreiben, Kleinreparaturklausel, Mietkonto mit sonstigen Forderungen, Aufrechnung im Anschreiben, Ratenvereinbarung, Kontoauszug als camt, MT940 oder CSV, Kaution, Mieterhöhung auch für mehrere Wohnungen, Anlage V, Eingang und Unterlagen (auch mehrere Belege auf einmal), Tabellen (CSV) und Ableselisten einlesen, Vorbehalt und Nachberechnung, Hinweise mit Rechtsgrundlage, Berichte über mehrere Objekte, Mietrendite und Geldfluss, Darlehen nach den Jahreswerten der Bank, Merkmale der Wohnung, Tabellen zum Sortieren und Filtern, Suche über alle Objekte, Zugänge für andere Programme und KI-Programm (Vorschau)' },
   { path: '/herunterladen', name: 'Herunterladen', text: 'Eigenes Programm für Windows (Microsoft Store oder Installer) und macOS, Pakete und Archiv für Linux, Docker-Abbild für NAS und Heimserver' },
   { path: '/ratgeber', name: 'Ratgeber', text: 'alle Ratgeber zur Nebenkostenabrechnung im Überblick' },
   { path: '/ueber', name: 'Über Mietfuchs', text: 'Projekt, Lizenz (AGPL-3.0), Mitmachen und Unterstützen' },
@@ -18,7 +18,7 @@ const link = (name: string, url: string, text: string): string => `- [${name}]($
 // Vor den Linklisten erlaubt das Format freien Text, aber keine Überschriften; die Gruppen stehen
 // deshalb als Absatz über ihrer Liste.
 const features = (): string[] =>
-  FEATURE_GROUPS.flatMap((g) => [`${g.title}: ${g.lead}`, '', ...g.items.map((f) => `- ${f.title}: ${f.text}`), ''])
+  FEATURE_GROUPS.flatMap((g) => [`${g.title}: ${g.lead}`, '', ...g.items.map((f) => `- ${f.title}: ${f.text}${f.more ? ` [${f.more.label}](${f.more.href})` : ''}`), ''])
 
 export function buildLlmsTxt(guides: LlmsGuide[]): string {
   return [

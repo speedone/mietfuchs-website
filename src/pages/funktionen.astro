@@ -22,7 +22,7 @@ import { FEATURE_GROUPS as groups } from '../data/features.ts'
       <div class="wrap">
         <div class="section-head"><h2 id={`${g.id}-titel`}>{g.title}</h2><p>{g.lead}</p></div>
         <ul class="cards">
-          {g.items.map((f) => <li id={f.id}><span class:list={['ic', { brands: f.brands }]}>{f.brands ? f.brands.map((b) => <BrandIcon name={b} size={18} />) : <Icon name={f.icon} />}</span><h3>{f.title}</h3><p>{f.text}</p></li>)}
+          {g.items.map((f) => <li id={f.id}><span class:list={['ic', { brands: f.brands }]}>{f.brands ? f.brands.map((b) => <BrandIcon name={b} size={18} />) : <Icon name={f.icon} />}</span><h3>{f.title}</h3><p>{f.text}</p>{f.more && <p class="more"><a href={f.more.href}>{f.more.label}</a></p>}</li>)}
         </ul>
       </div>
     </section>
@@ -36,4 +36,5 @@ import { FEATURE_GROUPS as groups } from '../data/features.ts'
   .ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); }
   .ic.brands { display: inline-flex; justify-content: center; align-items: center; gap: 4px; }
   .cards p { margin: 0; color: var(--muted); }
+  .cards p.more { margin-top: 10px; }
 </style>
